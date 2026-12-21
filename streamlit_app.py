@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import streamlit as st
 from PIL import Image
 from tensorflow.keras.models import load_model
@@ -33,7 +34,12 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
     image = Image.open(uploaded_file)
-    st.image(image, caption="Uploaded image", use_container_width=True)
+    st.image(image, caption="Uploaded image", width="stretch")
     probabilities = load_classifier().predict(preprocess_image(image), verbose=0)[0]
-    predicted_class = CLASS_NAMES[int(np.argmax(probabilities))]
+    predicted_index = int(np.argmax(probabilities))
+    predicted_class = CLASS_NAMES[predicted_index]
     st.write(f"Predicted class: **{predicted_class}**")
+    st.metric("Confidence", f"{probabilities[predicted_index]:.1%}")
+
+    chart_data = pd.DataFrame({"Probability": probabilities}, index=CLASS_NAMES)
+    st.bar_chart(chart_data, y="Probability")
