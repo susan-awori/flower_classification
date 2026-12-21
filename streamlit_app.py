@@ -1,7 +1,26 @@
 """Streamlit interface for the CIFAR-10 image classifier."""
 
+import json
+from pathlib import Path
+
+import numpy as np
 import streamlit as st
 from PIL import Image
+from tensorflow.keras.models import load_model
+
+from preprocessing import preprocess_image
+
+PROJECT_DIR = Path(__file__).resolve().parent
+MODEL_PATH = PROJECT_DIR / "model" / "model.h5"
+CLASS_NAMES_PATH = PROJECT_DIR / "model" / "class_names.json"
+
+with CLASS_NAMES_PATH.open(encoding="utf-8") as file:
+    CLASS_NAMES = json.load(file)
+
+
+@st.cache_resource
+def load_classifier():
+    return load_model(MODEL_PATH, compile=False)
 
 st.set_page_config(page_title="CIFAR-10 Classifier")
 st.title("CIFAR-10 Image Classifier")
@@ -15,3 +34,6 @@ uploaded_file = st.file_uploader(
 if uploaded_file is not None:
     image = Image.open(uploaded_file)
     st.image(image, caption="Uploaded image", use_container_width=True)
+    probabilities = load_classifier().predict(preprocess_image(image), verbose=0)[0]
+    predicted_class = CLASS_NAMES[int(np.argmax(probabilities))]
+    st.write(f"Predicted class: **{predicted_class}**")
