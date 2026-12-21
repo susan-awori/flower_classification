@@ -24,6 +24,8 @@ def load_cifar10():
 
 def balanced_indices(labels: np.ndarray, sample_count: int) -> np.ndarray:
     """Choose an equal number of examples from each CIFAR-10 class."""
+    if sample_count % len(CLASS_NAMES) != 0:
+        raise ValueError("The sample count must be divisible by 10.")
     per_class = sample_count // len(CLASS_NAMES)
     if per_class < 1:
         raise ValueError("Choose at least one image per class.")
